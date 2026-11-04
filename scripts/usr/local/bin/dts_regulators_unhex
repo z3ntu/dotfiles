@@ -1,0 +1,26 @@
+#!/usr/bin/python3
+
+"""
+How to use: Point the script to decompiled .dts file.
+Cleaner results when the file only contains the "apps_rsc: rsc@" node.
+"""
+
+import re
+import sys
+
+if len(sys.argv) < 2:
+    print(f"Usage: {sys.argv[0]} FILE")
+    sys.exit(1)
+
+re_pattern = re.compile(r"\s*(regulator-(?:min|max)-microvolt) = <(0x[0-9a-f]+)>;")
+
+with open(sys.argv[1], "r") as f:
+    for line in f:
+        if "qcom,resource-name" in line:
+            print(f"\n** {line.strip()}")
+        if "-microvolt" in line:
+            match = re_pattern.match(line)
+            if not match:
+                print(f"FAILED TO MATCH: {line}")
+                continue
+            print(f"\t\t\t{match.group(1)} = <{int(match.group(2), 0)}>;")
